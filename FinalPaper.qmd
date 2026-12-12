@@ -1,0 +1,188 @@
+---
+title: "Racial Attitudes and Opposition to Welfare in the United States"
+subtitle: "Data Wrangling and Visualization, Final Project"
+author: "Edward Blaha"
+date: "2026-12-15"
+date-format: long
+abstract: |
+  Why are Americans more opposed to spending on some social programs than others? I examine the relationship between opposition to social spending and racial resentment, the racial composition of program recipients, and the racial composition of white Americans’ home states in each party. Using the 2008–2024 General Social Survey, a January 2023 YouGov poll combined with 2023 Census Bureau data, and the 2008–2020 American National Election Studies combined with the 2020 Census, I find evidence to support my hypotheses. While Republicans are more likely than Democrats to believe too much is being spent on each GSS item examined, the partisan gap ranges from 5 percentage points for Social Security to 34 for welfare. Across seven federal programs, I find a strong positive correlation between the proportion of recipients who are Black and the magnitude of partisan disagreement (r = 0.90, p = .006). Within both parties, racial resentment predicts opposition to welfare, assistance to the poor, and assistance to Black Americans, even when controlling for ideology and survey year, but not opposition to Social Security. Referring to assistance as “welfare” rather than “assistance to the poor” increases opposition by 22 percentage points among the least racially resentful Republicans and 60 among the most resentful. White Republicans in states with larger racial minority populations are more likely to favor welfare cuts (r = 0.39, p = .013), even when excluding former Confederate states. These findings are consistent with theories concerning the racialization of welfare, the link between party and race, and racial threat.
+
+format:
+  pdf:
+    documentclass: article
+    geometry: margin=1in
+    fontsize: 11pt
+    number-sections: false
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+#Run both R scripts so every figure in this paper is built from the data, not loaded from saved image files
+#ggsave is switched off while rendering so the paper doesn't rewrite the PNG files
+ggsave <- function(...) invisible(NULL)
+source("Final1.R", local = knitr::knit_global())
+source("ProgramsPartySupport.R", local = knitr::knit_global())
+```
+
+{{< pagebreak >}}
+
+## Introduction
+
+This paper explores how different variables can predict an individual’s beliefs regarding social program spending in the United States. More specifically, this project will explore how racial views, the race of program beneficiaries, and the racial composition of white Americans’ home states are related to support for government spending. I predict that Republicans would show greater opposition to welfare programs than Democrats, and that this gap widens when programs have a greater proportion of Black beneficiaries. Furthermore, I predict that in both parties, racial resentment is correlated with greater opposition to welfare but not Social Security. Lastly, I predict that White Republicans who live in states with a larger share of minorities will oppose welfare spending more than White Republicans who live in whiter states. 
+
+
+## Hypothesis
+
+This project’s predictions are backed by empirical evidence and theoretical justifications. In 1999, Martin Gilens published “Why Americans Hate Welfare,” in which he demonstrates that White opposition to welfare has a basis in the stereotype that Black recipients are undeserving, an idea that was reinforced by the media’s portrayal of beneficiaries (Gilens 1999). Next, because hostility towards the other party and other races update simultaneously, I expect that an affectively polarized political climate like the one we are currently living in will also be racially polarized (Westwood and Peterson 2022). More specifically, I expect that Republicans will perceive welfare programs with more minority beneficiaries as more Democratic than programs with fewer minority beneficiaries, and will oppose them more strongly. Partisan misperceptions may also reinforce this opposition. Indeed, Americans overestimate how much party supporters belong to stereotypical groups, especially in the other party. This misperception is associated with negative partisan affect (Ahler and Sood 2018). Lastly, the theory of racial threat suggests that white majorities living near large Black populations move to the right as a result of a perceived economic and political threat (Key 1949). While this project will not attempt to validate these causal links, it predicts that correlations between welfare spending preferences, race, and geography will be consistent with these links. 
+
+## Research Design
+To investigate these predictions, I use data from the GSS from 2008 to 2024, a YouGov poll from 2023, Census Bureau data from 2023, ANES data from 2008 to 2020, and the 2020 Census. GSS data is specifically used to measure individual attitudes toward various social spending programs, grouped by party, racial resentment, and ideology. Leaners are counted with their party, pure independents are dropped, and estimates are weighted. The dependent variable is whether a respondent answers that the United States spends “too much” on four programs: Social Security, assistance to the poor, improving the conditions of Black people, and welfare. Social Security serves as a comparison case because it is a large program in which Black Americans are underrepresented. If racial resentment predicts opposition to welfare but not Social Security, opposition to welfare likely involves a racial component. The primary independent variable is racial resentment from 0 to 4, which is built by counting whether participants say that differences between Black and white Americans in jobs, income, and housing are not mainly due to discrimination; that they are due to inborn differences in ability; that they are due to a lack of will; and for agreeing that Black Americans should overcome prejudice and work their way up without special favors. Before looking at how racial resentment correlates with program opposition, I compare opposition among Democrats and Republicans to get a baseline, and then I compare the least resentful respondents (0 or 1 out of 4 resentful answers) to the most resentful respondents (3 or 4 resentful answers) within each party. I use dot plots for these comparisons because they show opposition levels and the gap between parties or between resentment groups on one axis. I make separate charts for Republicans and Democrats to examine the relationship between racial resentment and spending preferences within each party. Within the GSS survey, half of respondents are asked whether the US spends too much on welfare, while the other half is asked about “assistance to the poor.” These describe similar programs, but the difference in wording could result in different responses. Within each party, I use a bar chart to show how racial resentment correlates with opposition to these two wordings, which are randomly assigned, meaning that any difference in opposition is driven by the label. If “welfare” carries more racial meaning than “assistance to the poor,” the gap between support for these two wordings should grow as racial resentment increases. 
+
+Because racial resentment and conservatism may be correlated, I also run separate weighted linear probability models for each spending item within each party, controlling for respondents’ self-reported ideology on a seven-point scale and controlling for survey year. I multiply the coefficient on racial resentment by 100 to show the estimated percentage-point increase or decrease in the probability that a respondent believes too much is being spent for each additional racially resentful response. I then plot these coefficients alongside their 95 percent confidence intervals. I use a coefficient plot with confidence intervals to show visually whether the relationships are significant.
+
+Next, I test whether there is a correlation between the racial breakdown of a program's beneficiaries and the gap between Republican and Democratic support for that program. Because no existing dataset combined these measures, I created a CSV for seven programs from 2023, using a January 2023 YouGov poll to measure differences in support between parties and using 2023 Census Bureau data to show the percentage of recipients that were Black within each program. The YouGov poll included about 1,000 adults and asked whether Social Security, Medicare, unemployment insurance, Medicaid, WIC, SNAP, and TANF should receive more, less, or the same funding, or whether they should be eliminated entirely. For each program, I calculate the difference between the proportion of Republicans and Democrats who believe its funding should be decreased or eliminated (Republicans minus Democrats) and the proportion who believe its funding should be increased (Democrats minus Republicans). I then average these two differences to create a single measure of partisan disagreement for each program. To assess whether partisan disagreement is greater for programs with a larger proportion of Black recipients, I plot this measure against the proportion of each program’s recipients who are Black, add a linear trend line, and calculate the correlation coefficient. This analysis only includes 7 programs, and the two with the lowest support gap are age-based entitlement programs, so the results should not be interpreted as conclusive. 
+
+To analyze how geography and opposition to welfare are related, I use the ANES Cumulative file, which includes respondents’ states, unlike the GSS. I limit my analysis to 2008 to 2020. First, I create a map of the share of white non-Hispanic respondents who want welfare spending decreased. The use of a map allows geographic trends to be easily visualized. Next, I create two scatter plots that show the correlation between a state’s minority population share (everyone except non-Hispanic white people) and the share of non-Hispanic white people who want welfare spending decreased in that state, split by party and using 2020 Census data. States with fewer than 30 white Democratic or Republican respondents are left out of each graph, and leaners are counted with the party they lean towards. For each graph, I report the correlation, regression slope and p-value. To test whether this relationship is driven by the South, I rerun this analysis for Republicans with former Confederate states excluded. I also rerun the analysis for Republicans with the center of the state’s distance from the center of Mississippi on the X axis. 
+
+
+## Analysis and Results
+
+@fig-party confirms that partisan differences exist. Republicans are more likely to say that the U.S. spends too much on each program, but the difference is 5 percentage points for Social Security, 14 on assistance to the poor, 19 on improving the conditions of Black people, and 34 on welfare.
+
+```{r}
+#| label: fig-party
+#| fig-cap: "Partisan gap on each spending item (GSS, 2008–2024)"
+#| fig-width: 11
+#| fig-height: 6.5
+PartyGapPlot
+```
+
+Racial resentment predicts opposition to some programs but not others within both parties (@fig-resent-rep and @fig-resent-dem). Among Republicans, the most resentful are 28 points more likely to say we spend too much on improving the conditions of Black people than the least resentful, 26 on welfare, and 12 on assistance to the poor. Among Democrats, the gaps are 27, 15, and 6 points on welfare, Black people, and the poor. Neither party shows any difference on Social Security, which is consistent with (but does not prove) the hypothesis that opposition to welfare is in part driven by racial attitudes.
+
+```{r}
+#| label: fig-resent-rep
+#| fig-cap: "Least vs. most racially resentful Republicans (GSS, 2008–2024)"
+#| fig-width: 11
+#| fig-height: 6.5
+ResentGapPlot
+```
+
+```{r}
+#| label: fig-resent-dem
+#| fig-cap: "Least vs. most racially resentful Democrats (GSS, 2008–2024)"
+#| fig-width: 11
+#| fig-height: 6.5
+DemResentGapPlot
+```
+
+When programs were referred to as "welfare" rather than "assistance to the poor," opposition was higher. The gap in opposition between these two wording groups grew with racial resentment in both parties. Among Republicans, the gap between the two wordings rises from 22 points among the least resentful to 60 points among the most resentful (@fig-label-rep). Among Democrats, it rises from 12 points to a peak of 39 at three resentful answers (@fig-label-dem). These results suggest that the word "welfare" carries more racial meaning than "assistance to the poor," and that racial resentment is correlated with greater opposition to both wordings.
+
+```{r}
+#| label: fig-label-rep
+#| fig-cap: "\"Welfare\" vs. \"assistance to the poor\" wording, Republicans (GSS, 2008–2024)"
+#| fig-width: 11
+#| fig-height: 6.5
+LabelPlot
+```
+
+```{r}
+#| label: fig-label-dem
+#| fig-cap: "\"Welfare\" vs. \"assistance to the poor\" wording, Democrats (GSS, 2008–2024)"
+#| fig-width: 11
+#| fig-height: 6.5
+DemLabelPlot
+```
+
+When ideology and survey year are held constant, each additional resentful answer is associated with a greater probability of opposition to each program except Social Security in both parties. Each additional resentful answer is associated with a 10.4 percentage-point increase in the probability of opposition to welfare spending among Republicans and a 7.7 percentage-point increase among Democrats (@fig-coef-rep and @fig-coef-dem). The effects of each racially resentful answer on saying too much is spent on improving the conditions of Black people are 9.9 (Republicans) and 4.7 points (Democrats), and on assistance to the poor they are 4.2 (Republicans) and 2.1 (Democrats). The Social Security effects are not significant for either party. The hypothesis that in both parties, racial resentment is correlated with greater opposition to welfare but not Social Security is supported by this data, with stronger effects seen among Republicans.
+
+```{r}
+#| label: fig-coef-rep
+#| fig-cap: "Relationship between racial resentment and spending preferences, holding ideology and year constant, Republicans (GSS, 2008–2024)"
+#| fig-width: 11
+#| fig-height: 6.5
+CoefPlot
+```
+
+```{r}
+#| label: fig-coef-dem
+#| fig-cap: "Relationship between racial resentment and spending preferences, holding ideology and year constant, Democrats (GSS, 2008–2024)"
+#| fig-width: 11
+#| fig-height: 6.5
+DemCoefPlot
+```
+
+Across seven programs, the gap in partisan support tends to rise when programs have more Black beneficiaries (r = 0.90, p = .006, @fig-programs). Social Security and Medicare, whose recipients are about 12 percent Black, have the smallest gaps (6 and 8.5 points). SNAP, whose recipients are 29 percent Black, has the largest (23 points), followed by unemployment insurance (20.5) and TANF (20). These results are consistent with my hypothesis, but the use of only 7 programs makes them relatively inconclusive. 
+
+```{r}
+#| label: fig-programs
+#| fig-cap: "Mean partisan gap vs. share of recipients who are Black (YouGov 2023; Census Bureau 2023)"
+#| fig-width: 11
+#| fig-height: 7
+GapBlackPlot
+```
+
+White opposition to welfare is highest in Louisiana and Mississippi (the two states with the highest proportion of Black residents), and lowest in Washington (@fig-map). Among white Republicans, opposition to welfare spending rises as the share of minority residents rises (r = 0.39, p = 0.013, @fig-minority-rep), while it falls among white Democrats (r = −0.31, p = 0.0498, @fig-minority-dem). These results are consistent with (but do not prove) the racial threat hypothesis, which suggests that white Americans living near larger minority populations perceive an economic and political threat and respond by moving to the right (Key 1949). The Republican relationship also holds when the former Confederate states are excluded (r = 0.39, p = .036, @fig-noconfed).
+
+
+```{r}
+#| label: fig-map
+#| fig-cap: "Share of white non-Hispanic respondents who want welfare spending decreased, by state (ANES, 2008–2020)"
+#| fig-width: 11
+#| fig-height: 7
+WelfareMapPlot
+```
+
+```{r}
+#| label: fig-minority-rep
+#| fig-cap: "White Republicans: welfare opposition by state minority share (ANES 2008–2020; 2020 Census)"
+#| fig-width: 11
+#| fig-height: 7
+RepWelfareRacePlot
+```
+
+```{r}
+#| label: fig-minority-dem
+#| fig-cap: "White Democrats: welfare opposition by state minority share (ANES 2008–2020; 2020 Census)"
+#| fig-width: 11
+#| fig-height: 7
+DemWelfareRacePlot
+```
+
+```{r}
+#| label: fig-noconfed
+#| fig-cap: "White Republicans outside the former Confederacy (ANES 2008–2020; 2020 Census)"
+#| fig-width: 11
+#| fig-height: 7
+RepNoConfedPlot
+```
+
+
+## Conclusion
+
+My results demonstrate that racial attitudes and racial geography are related to social spending preferences. Republicans are more likely than Democrats to say the US spends too much on four spending items in the GSS, but the gap in opposition is greatest for programs associated with Black Americans. Across programs it grows with the share of recipients who are Black. In both parties, opposition to welfare increases with racial resentment, even after accounting for ideology. Opposition to assistance to the poor increases with racial resentment too, but the correlation is smaller than for welfare. Racial resentment is not significantly related to social security spending preferences. Finally, white Republicans in states with larger minority populations are more opposed to welfare, a pattern that holds outside the South. My findings are consistent with the hypothesis that opposition to social spending is shaped by racial attitudes. 
+
+## References
+
+Ahler, Douglas J., and Gaurav Sood. 2018. "The Parties in Our Heads: Misperceptions about Party Composition and Their Consequences." *Journal of Politics* 80(3): 964–981.
+
+American National Election Studies. 2022. *ANES Time Series Cumulative Data File, 1948–2020* (September 16, 2022 version). www.electionstudies.org.
+
+Davern, Michael, Rene Bautista, Jeremy Freese, Pamela Herd, and Stephen L. Morgan. 2025. *General Social Survey 1972–2024*. NORC at the University of Chicago. gss.norc.org.
+
+Gilens, Martin. 1999. *Why Americans Hate Welfare: Race, Media, and the Politics of Antipoverty Policy*. Chicago: University of Chicago Press.
+
+Key, V. O. 1949. *Southern Politics in State and Nation*. New York: Alfred A. Knopf.
+
+U.S. Census Bureau. 2021. *2020 Census Redistricting Data (Public Law 94-171)*. Accessed through the tidycensus R package.
+
+U.S. Census Bureau. 2023. "Who Is Receiving Social Safety Net Benefits?" census.gov/library/visualizations/interactive/social-safety-net-benefits.html.
+
+Westwood, Sean J., and Erik Peterson. 2022. "The Inseparability of Race and Partisanship in the United States." *Political Behavior* 44: 1125–1147.
+
+YouGov. 2023. "Government Programs." Survey conducted January 5–9, 2023. d3nkl3psvxxpe9.cloudfront.net/documents/Government_Programs_joined.pdf.
