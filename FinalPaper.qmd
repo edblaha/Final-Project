@@ -181,7 +181,7 @@ Key, V. O. 1949. *Southern Politics in State and Nation*. New York: Alfred A. Kn
 
 U.S. Census Bureau. 2021. *2020 Census Redistricting Data (Public Law 94-171)*. Accessed through the tidycensus R package.
 
-U.S. Census Bureau. 2023. "Who Is Receiving Social Safety Net Benefits?" census.gov/library/visualizations/interactive/social-safety-net-benefits.html.
+U.S. Census Bureau. 2026. "Who Is Receiving Social Safety Net Benefits?" Interactive data visualization, 2023 data. census.gov/library/visualizations/interactive/social-safety-net-benefits.html.
 
 Westwood, Sean J., and Erik Peterson. 2022. "The Inseparability of Race and Partisanship in the United States." *Political Behavior* 44: 1125–1147.
 
